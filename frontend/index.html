@@ -2,118 +2,139 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>PG Complaint Management</title>
 
     <link rel="stylesheet" href="style.css">
+
 </head>
+
 
 <body>
 
-    <main class="container">
+    <div class="container">
 
-        <header>
-            <h1>PG Complaint Management</h1>
-        </header>
+        <h1>PG Complaint Management</h1>
 
 
-        <section class="complaint-section">
+        <!-- COMPLAINT FORM -->
 
-            <h2>Submit a Complaint</h2>
+        <h2>Submit a Complaint</h2>
 
-            <form id="complaintForm">
+        <form id="complaintForm">
 
-                <div>
-                    <label for="name">Name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        placeholder="Enter your name"
-                    >
-                </div>
+            <label for="name">
+                Name
+            </label>
 
-                <div>
-                    <label for="room">Room Number</label>
-                    <input
-                        type="text"
-                        id="room"
-                        placeholder="Enter room number"
-                    >
-                </div>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+            >
 
-                <div>
-                    <label for="category">Complaint Category</label>
 
-                    <select id="category">
-                        <option value="">Select a category</option>
-                        <option value="Electricity">Electricity</option>
-                        <option value="Plumbing">Plumbing</option>
-                        <option value="Water Supply">Water Supply</option>
-                        <option value="Internet">Internet</option>
-                        <option value="Housekeeping">Housekeeping</option>
-                        <option value="Maintenance">Maintenance</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
+            <label for="room">
+                Room Number
+            </label>
 
-                <div>
-                    <label for="complaint">
-                        Complaint Description
-                    </label>
+            <input
+                type="text"
+                id="room"
+                placeholder="Enter room number"
+            >
 
-                    <textarea
-                        id="complaint"
-                        placeholder="Describe your complaint"
-                    ></textarea>
-                </div>
 
-                <button type="submit">
-                    Submit Complaint
-                </button>
+            <label for="category">
+                Complaint Category
+            </label>
 
-            </form>
+            <select id="category">
 
-            <p id="message"></p>
+                <option value="">
+                    Select a category
+                </option>
 
-        </section>
+                <option value="Electricity">
+                    Electricity
+                </option>
+
+                <option value="Plumbing">
+                    Plumbing
+                </option>
+
+                <option value="Water Supply">
+                    Water Supply
+                </option>
+
+                <option value="Internet">
+                    Internet
+                </option>
+
+                <option value="Housekeeping">
+                    Housekeeping
+                </option>
+
+                <option value="Maintenance">
+                    Maintenance
+                </option>
+
+                <option value="Other">
+                    Other
+                </option>
+
+            </select>
+
+
+            <label for="complaint">
+                Complaint Description
+            </label>
+
+            <textarea
+                id="complaint"
+                placeholder="Describe your complaint"
+            ></textarea>
+
+
+            <button type="submit">
+                Submit Complaint
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
 
 
         <hr>
 
 
-        <section class="complaints-section">
+        <!-- SEARCH -->
 
-            <h2>Submitted Complaints</h2>
+        <h2>Submitted Complaints</h2>
 
-            <div class="search-box">
-
-                <input
-                    type="text"
-                    id="search"
-                    placeholder="Search by name, room, category..."
-                >
-
-            </div>
+        <input
+            type="text"
+            id="search"
+            placeholder="Search by name, room, category..."
+        >
 
 
-            <div id="complaintList">
+        <!-- COMPLAINT LIST -->
 
-            </div>
-
-        </section>
+        <div id="complaintList"></div>
 
 
-        <section class="details-section">
+        <!-- DETAILS -->
 
-            <div id="details">
+        <div id="details"></div>
 
-            </div>
-
-        </section>
-
-    </main>
+    </div>
 
 
     <script src="script.js"></script>

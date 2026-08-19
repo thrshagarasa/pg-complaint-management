@@ -1,25 +1,33 @@
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use(express.static(path.join(__dirname, "../frontend")));
-
 let complaints = [];
 
 
-// SUBMIT COMPLAINT
+// HOME
+app.get("/", (req, res) => {
+    res.send("PG Complaint Management Server is running");
+});
+
+
+// CREATE COMPLAINT
 app.post("/complaints", (req, res) => {
 
-    const { name, room, category, complaint } = req.body;
+    const {
+        name,
+        room,
+        category,
+        complaint
+    } = req.body;
 
     if (!name || !room || !category || !complaint) {
         return res.status(400).json({
-            message: "Please fill all the fields"
+            message: "Please provide all required details"
         });
     }
 
@@ -35,6 +43,9 @@ app.post("/complaints", (req, res) => {
 
     complaints.push(newComplaint);
 
+    console.log("New Complaint:");
+    console.log(newComplaint);
+
     res.status(201).json({
         message: "Complaint submitted successfully",
         complaint: newComplaint
@@ -44,7 +55,9 @@ app.post("/complaints", (req, res) => {
 
 // GET ALL COMPLAINTS
 app.get("/complaints", (req, res) => {
-    res.json(complaints);
+
+    res.status(200).json(complaints);
+
 });
 
 
@@ -63,20 +76,20 @@ app.get("/complaints/:id", (req, res) => {
         });
     }
 
-    res.json(complaint);
+    res.status(200).json(complaint);
 });
 
 
-// UPDATE COMPLAINT
+// UPDATE COMPLAINT INFORMATION
 app.put("/complaints/:id", (req, res) => {
 
     const id = Number(req.params.id);
 
-    const complaintData = complaints.find(
+    const complaint = complaints.find(
         item => item.id === id
     );
 
-    if (!complaintData) {
+    if (!complaint) {
         return res.status(404).json({
             message: "Complaint not found"
         });
@@ -86,43 +99,43 @@ app.put("/complaints/:id", (req, res) => {
         name,
         room,
         category,
-        complaint
+        complaint: description
     } = req.body;
 
-    if (!name || !room || !category || !complaint) {
+    if (!name || !room || !category || !description) {
         return res.status(400).json({
-            message: "Please fill all the fields"
+            message: "Please provide all required details"
         });
     }
 
-    complaintData.name = name;
-    complaintData.room = room;
-    complaintData.category = category;
-    complaintData.complaint = complaint;
+    complaint.name = name;
+    complaint.room = room;
+    complaint.category = category;
+    complaint.complaint = description;
 
-    res.json({
+    res.status(200).json({
         message: "Complaint updated successfully",
-        complaint: complaintData
+        complaint: complaint
     });
 });
 
 
-// UPDATE STATUS
+// UPDATE COMPLAINT STATUS
 app.put("/complaints/:id/status", (req, res) => {
 
     const id = Number(req.params.id);
 
-    const complaintData = complaints.find(
+    const complaint = complaints.find(
         item => item.id === id
     );
 
-    if (!complaintData) {
+    if (!complaint) {
         return res.status(404).json({
             message: "Complaint not found"
         });
     }
 
-    const { status } = req.body;
+    const newStatus = req.body.status;
 
     const validStatuses = [
         "Pending",
@@ -130,17 +143,20 @@ app.put("/complaints/:id/status", (req, res) => {
         "Resolved"
     ];
 
-    if (!validStatuses.includes(status)) {
+    if (!validStatuses.includes(newStatus)) {
         return res.status(400).json({
             message: "Invalid status"
         });
     }
 
-    complaintData.status = status;
+    complaint.status = newStatus;
 
-    res.json({
+    console.log("Status Updated:");
+    console.log(complaint);
+
+    res.status(200).json({
         message: "Status updated successfully",
-        complaint: complaintData
+        complaint: complaint
     });
 });
 
@@ -162,7 +178,7 @@ app.delete("/complaints/:id", (req, res) => {
 
     complaints.splice(index, 1);
 
-    res.json({
+    res.status(200).json({
         message: "Complaint deleted successfully"
     });
 });
@@ -170,5 +186,9 @@ app.delete("/complaints/:id", (req, res) => {
 
 // START SERVER
 app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
+
+    console.log(
+        "Server started on http://localhost:3000"
+    );
+
 });

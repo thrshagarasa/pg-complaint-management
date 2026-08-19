@@ -1,70 +1,12 @@
-console.log("JavaScript is working");
-
-const form = document.getElementById("complaintForm");
-const message = document.getElementById("message");
-const complaintList = document.getElementById("complaintList");
-const search = document.getElementById("search");
+const API_URL = "http://localhost:3000/complaints";
 
 
-// SUBMIT COMPLAINT
-form.addEventListener("submit", async function (event) {
-
-    event.preventDefault();
-
-    const name = document.getElementById("name").value;
-    const room = document.getElementById("room").value;
-    const category = document.getElementById("category").value;
-    const complaint = document.getElementById("complaint").value;
-
-    try {
-
-        const response = await fetch("http://localhost:3000/complaints", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                room: room,
-                category: category,
-                complaint: complaint
-            })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-
-            message.textContent = data.message;
-            message.className = "success";
-
-            form.reset();
-
-            loadComplaints();
-
-        } else {
-
-            message.textContent = data.message;
-            message.className = "error";
-
-        }
-
-    } catch (error) {
-
-        message.textContent = "Unable to connect to server";
-        message.className = "error";
-
-        console.log(error);
-    }
-});
-
-
-// GET AND DISPLAY COMPLAINTS
+// GET ALL COMPLAINTS
 async function loadComplaints() {
 
     try {
 
-        const response = await fetch("http://localhost:3000/complaints");
+        const response = await fetch(API_URL);
 
         const complaints = await response.json();
 
@@ -72,10 +14,12 @@ async function loadComplaints() {
 
     } catch (error) {
 
-        complaintList.innerHTML =
-            "<p>Unable to load complaints.</p>";
+        console.log("Error loading complaints:", error);
 
-        console.log(error);
+        showMessage(
+            "Unable to connect to server.",
+            "error"
+        );
     }
 }
 
@@ -83,69 +27,543 @@ async function loadComplaints() {
 // DISPLAY COMPLAINTS
 function displayComplaints(complaints) {
 
+    const complaintList =
+        document.getElementById("complaintList");
+
     complaintList.innerHTML = "";
+
 
     if (complaints.length === 0) {
 
         complaintList.innerHTML =
-            "<p>No complaints submitted yet.</p>";
+            "<p>No complaints found.</p>";
 
         return;
     }
 
 
-    complaints.forEach(function (item) {
+    complaints.forEach(function (complaint) {
 
-        const card = document.createElement("div");
+        const div =
+            document.createElement("div");
 
-        card.className = "complaint-card";
+        div.className = "complaint-card";
 
-        card.innerHTML = `
-            <h3>${item.category}</h3>
 
-            <p><strong>Name:</strong> ${item.name}</p>
+        div.innerHTML = `
 
-            <p><strong>Room:</strong> ${item.room}</p>
+            <h3>
+                ${complaint.name}
+            </h3>
 
-            <p><strong>Complaint:</strong> ${item.complaint}</p>
-
-            <p><strong>Status:</strong>
-                <span class="status">${item.status}</span>
+            <p>
+                <strong>Room:</strong>
+                ${complaint.room}
             </p>
 
-            <p><strong>Date:</strong> ${item.date}</p>
+            <p>
+                <strong>Category:</strong>
+                ${complaint.category}
+            </p>
+
+            <p>
+                <strong>Complaint:</strong>
+                ${complaint.complaint}
+            </p>
+
+            <p>
+                <strong>Date:</strong>
+                ${complaint.date}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status">
+                    ${complaint.status}
+                </span>
+            </p>
+
+            <button
+                onclick="viewDetails(${complaint.id})">
+                View Details
+            </button>
+
+            <button
+                onclick="editComplaint(${complaint.id})">
+                Edit
+            </button>
+
+            <button
+                onclick="changeStatus(${complaint.id})">
+                Update Status
+            </button>
+
+            <button
+                onclick="deleteComplaint(${complaint.id})">
+                Delete
+            </button>
+
         `;
 
-        complaintList.appendChild(card);
+
+        complaintList.appendChild(div);
 
     });
 }
 
 
-// SEARCH COMPLAINTS
-search.addEventListener("input", async function () {
+// SUBMIT COMPLAINT
+document
+    .getElementById("complaintForm")
+    .addEventListener("submit", async function (event) {
 
-    const searchText = search.value.toLowerCase();
+        event.preventDefault();
 
-    const response =
-        await fetch("http://localhost:3000/complaints");
 
-    const complaints = await response.json();
+        const name =
+            document.getElementById("name").value.trim();
 
-    const filteredComplaints = complaints.filter(function (item) {
+        const room =
+            document.getElementById("room").value.trim();
 
-        return (
-            item.name.toLowerCase().includes(searchText) ||
-            item.room.toLowerCase().includes(searchText) ||
-            item.category.toLowerCase().includes(searchText)
-        );
+        const category =
+            document.getElementById("category").value;
+
+        const complaint =
+            document.getElementById("complaint").value.trim();
+
+
+        if (!name || !room || !category || !complaint) {
+
+            showMessage(
+                "Please fill all the details.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    name: name,
+                    room: room,
+                    category: category,
+                    complaint: complaint
+
+                })
+
+            });
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                showMessage(
+                    data.message,
+                    "error"
+                );
+
+                return;
+            }
+
+
+            showMessage(
+                data.message,
+                "success"
+            );
+
+
+            document
+                .getElementById("complaintForm")
+                .reset();
+
+
+            loadComplaints();
+
+
+        } catch (error) {
+
+            console.log(error);
+
+            showMessage(
+                "Unable to connect to server.",
+                "error"
+            );
+        }
 
     });
 
-    displayComplaints(filteredComplaints);
 
-});
+// VIEW INDIVIDUAL DETAILS
+async function viewDetails(id) {
+
+    try {
+
+        const response =
+            await fetch(`${API_URL}/${id}`);
+
+        const complaint =
+            await response.json();
 
 
-// LOAD COMPLAINTS WHEN PAGE OPENS
+        if (!response.ok) {
+
+            showMessage(
+                complaint.message,
+                "error"
+            );
+
+            return;
+        }
+
+
+        const details =
+            document.getElementById("details");
+
+
+        details.innerHTML = `
+
+            <div class="details-box">
+
+                <h2>Complaint Details</h2>
+
+                <p>
+                    <strong>Name:</strong>
+                    ${complaint.name}
+                </p>
+
+                <p>
+                    <strong>Room:</strong>
+                    ${complaint.room}
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    ${complaint.category}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${complaint.complaint}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    ${complaint.date}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${complaint.status}
+                </p>
+
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+}
+
+
+// UPDATE COMPLAINT INFORMATION
+async function editComplaint(id) {
+
+    const name =
+        prompt("Enter resident name:");
+
+    if (name === null) return;
+
+
+    const room =
+        prompt("Enter room number:");
+
+    if (room === null) return;
+
+
+    const category =
+        prompt(
+            "Enter category:\nElectricity, Plumbing, Water Supply, Internet, Housekeeping, Maintenance, Other"
+        );
+
+    if (category === null) return;
+
+
+    const complaint =
+        prompt("Enter complaint description:");
+
+    if (complaint === null) return;
+
+
+    if (
+        !name.trim() ||
+        !room.trim() ||
+        !category.trim() ||
+        !complaint.trim()
+    ) {
+
+        showMessage(
+            "All fields are required.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(`${API_URL}/${id}`, {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    name: name,
+                    room: room,
+                    category: category,
+                    complaint: complaint
+
+                })
+
+            });
+
+
+        const data =
+            await response.json();
+
+
+        showMessage(
+            data.message,
+            response.ok ? "success" : "error"
+        );
+
+
+        loadComplaints();
+
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+}
+
+
+// UPDATE STATUS
+async function changeStatus(id) {
+
+    const status =
+        prompt(
+            "Enter status:\nPending\nIn Progress\nResolved"
+        );
+
+
+    if (status === null) return;
+
+
+    if (
+        status !== "Pending" &&
+        status !== "In Progress" &&
+        status !== "Resolved"
+    ) {
+
+        showMessage(
+            "Invalid status. Use Pending, In Progress, or Resolved.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_URL}/${id}/status`,
+                {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: status
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        showMessage(
+            data.message,
+            response.ok ? "success" : "error"
+        );
+
+
+        loadComplaints();
+
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+}
+
+
+// DELETE COMPLAINT
+async function deleteComplaint(id) {
+
+    const confirmDelete =
+        confirm(
+            "Are you sure you want to delete this complaint?"
+        );
+
+
+    if (!confirmDelete) return;
+
+
+    try {
+
+        const response =
+            await fetch(`${API_URL}/${id}`, {
+
+                method: "DELETE"
+
+            });
+
+
+        const data =
+            await response.json();
+
+
+        showMessage(
+            data.message,
+            response.ok ? "success" : "error"
+        );
+
+
+        loadComplaints();
+
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+}
+
+
+// SEARCH / FILTER
+document
+    .getElementById("search")
+    .addEventListener("input", async function () {
+
+        const searchText =
+            this.value.toLowerCase();
+
+
+        try {
+
+            const response =
+                await fetch(API_URL);
+
+            const complaints =
+                await response.json();
+
+
+            const filtered =
+                complaints.filter(function (complaint) {
+
+                    return (
+
+                        complaint.name
+                            .toLowerCase()
+                            .includes(searchText)
+
+                        ||
+
+                        complaint.room
+                            .toLowerCase()
+                            .includes(searchText)
+
+                        ||
+
+                        complaint.category
+                            .toLowerCase()
+                            .includes(searchText)
+
+                        ||
+
+                        complaint.complaint
+                            .toLowerCase()
+                            .includes(searchText)
+
+                        ||
+
+                        complaint.status
+                            .toLowerCase()
+                            .includes(searchText)
+
+                    );
+
+                });
+
+
+            displayComplaints(filtered);
+
+
+        } catch (error) {
+
+            console.log(error);
+
+        }
+
+    });
+
+
+// MESSAGE
+function showMessage(message, type) {
+
+    const messageBox =
+        document.getElementById("message");
+
+    messageBox.innerHTML = message;
+
+    messageBox.className = type;
+
+}
+
+
+// INITIAL LOAD
 loadComplaints();
